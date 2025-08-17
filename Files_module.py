@@ -84,7 +84,7 @@ class files:
             if ext not in allowed_extensions :
                 print(f"fomat {ext} false. faghat {allowed_extensions} true ")
                 return None
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
             new_file_name = f"{timestamp}-{folder_name}{ext}"
             destination_path = os.path.join(self.uplode , new_file_name)
             shutil.copy(file_path , destination_path)
