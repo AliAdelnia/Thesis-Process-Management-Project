@@ -1,0 +1,70 @@
+{
+    "Students": [
+        {
+            "Un_ID": "1",
+            "first_name": "ali",
+            "last_name": "ahmadi",
+            "ID_daneshjo": "12345",
+            "user_name": "aliahm",
+            "password": "abcd"
+        },
+        {
+            "Un_ID": "2",
+            "first_name": "mamad",
+            "last_name": "mamadi",
+            "ID_daneshjo": "67891",
+            "user_name": "mmam",
+            "password": "987654321"
+        },
+        {
+            "Un_ID": "3",
+            "first_name": "sara",
+            "last_name": "amiri",
+            "ID_daneshjo": "14785",
+            "user_name": "saramir",
+            "password": "147852369"
+        }
+    ],
+    "Professors": [
+        {
+            "Un_ID": "1",
+            "first_name": "ali",
+            "last_name": "mamadi",
+            "ID_ostad": "1425",
+            "user_name": "ama",
+            "password": "147852369",
+            "capacity_advisor": 5,
+            "capacity_reviewer": 10
+        },
+        {
+            "Un_ID": "2",
+            "first_name": "hasan",
+            "last_name": "hasani",
+            "ID_ostad": "2536",
+            "user_name": "hhsh",
+            "password": "987654320",
+            "capacity_advisor": 5,
+            "capacity_reviewer": 10
+        },
+        {
+            "Un_ID": "3",
+            "first_name": "reza",
+            "last_name": "seydi",
+            "ID_ostad": "4758",
+            "user_name": "rszr",
+            "password": "258963147",
+            "capacity_advisor": 5,
+            "capacity_reviewer": 10
+        },
+        {
+            "Un_ID": "4",
+            "first_name": "mina",
+            "last_name": "rezaey",
+            "ID_ostad": "6985",
+            "user_name": "minrez",
+            "password": "014785236",
+            "capacity_advisor": 5,
+            "capacity_reviewer": 10
+        }
+    ]
+}

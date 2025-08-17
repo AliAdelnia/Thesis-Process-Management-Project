@@ -119,8 +119,8 @@ class files:
 
     def add_payan_nameh(self , data_pay):
         def creat_payan_nameh(data):
-            if any(p["Un_ID"] == data_pay["Un_ID"] for p in data):
-                print(f"in payan nameh ba in Id {data_pay["Un_ID"]} vojod dareh!")
+            if any(p["Un_ID"] == data_pay['Un_ID'] for p in data):
+                print(f"in payan nameh ba in Id {data_pay['Un_ID']} vojod dareh!")
                 return data
             data.append(data_pay)
             return data
@@ -139,7 +139,7 @@ class files:
     def add_requ(self , req_data):
         def creat_req(data):
             if any(r["Un_ID"] == req_data["Un_ID"] for r in data):
-                print(f"in darkhast ba in Id {req_data["Un_ID"]} vojod darad!")
+                print(f"in darkhast ba in Id {req_data['Un_ID']} vojod darad!")
                 return data
             data.append(req_data)
             return data
