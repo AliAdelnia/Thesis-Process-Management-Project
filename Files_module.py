@@ -73,7 +73,7 @@ class files:
         
     def updat_files(self , file_path , updat_func):
         data = self.read_as_file(file_path)
-        if data :
+        if data is not None:
             updat_data = updat_func(data)
             return self.write_at_file(file_path , updat_data) 
         return False
