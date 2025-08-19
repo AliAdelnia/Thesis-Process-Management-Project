@@ -96,7 +96,7 @@ class files:
     def valid_pdf(self , file_path):
         try:
             with open(file_path , "rb" ) as f:
-                PyPDF2.PdfFileReader(f)
+                PyPDF2.PdfReader(f)
                 return True
         except Exception:
             print("invalid file pdf")
