@@ -10,7 +10,12 @@ class daneshjo:
     def requests(self , ID_lesson):
         reqs = self.file.read_as_file(self.file.Requests)
         UID_req = f'Number_{len(reqs)+1}'
-        request_receive = { "Un_ID":UID_req , "ID_stu":self.ID_stu , "ID_lesson":ID_lesson , "type_request":"Taking_lessons" ,"status":"waiting..." , "date":datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+        find_les = self.file.read_as_file(self.file.Courses_offered)["Lessons"]
+        lesson = next((l for l in find_les if l["Un_ID"] == ID_lesson) , None)
+        if not lesson:
+            return "lesson invalid!"
+        
+        request_receive = { "Un_ID":UID_req , "ID_stu":self.ID_stu , "ID_lesson":ID_lesson ,"ID_ostad":lesson["ID_ostad"] ,"type_request":"Taking_lessons" ,"status":"waiting..." , "date":datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
         return self.file.add_requ(request_receive)
 
 
@@ -20,15 +25,25 @@ class daneshjo:
         return req
 
     def request_again(self ,ID_lesson):
-        def send_req(d):
-            for re in d:
-                if re["Un_ID"] == ID_lesson and re["ID_stu"] == self.ID_stu:
-                    if re["status"] == "Rejected":
-                        re["status"] = "waiting..."
-                        re["date"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            return d 
-        return self.file.updat_files(self.file.Requests , send_req)
-
+       r = self.file.read_as_file(self.file.Requests)
+       b_r = None
+       for req in r:
+           if req["ID_stu"] == self.ID_stu and req["Un_ID"] == ID_lesson and req["status"] == "Rejected":
+               b_r = req
+               break
+       if not b_r:
+           return "request not found!"
+       
+       ID_lesson = b_r["ID_lesson"]
+       find_les = self.file.read_as_file(self.file.Courses_offered)["Lessons"]
+       les = next((l for l in find_les if l["Un_ID"] == ID_lesson) , None)
+       if not les:
+            return "lesson invalid!"
+       
+       UID_req = f'Number_{len(r)+1}'
+       n_request = { "Un_ID":UID_req , "ID_stu":self.ID_stu , "ID_lesson":ID_lesson ,"ID_ostad":les["ID_ostad"] ,"type_request":"Taking_lessons" ,"status":"waiting..." , "date":datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}    
+       return self.file.add_requ(n_request)
+    
 
     def request_defense(self , ID_lesson , date , title):
         all_requests = self.file.read_as_file(self.file.Requests)
@@ -51,6 +66,7 @@ class daneshjo:
                 if i["Un_ID"] == ID_lesson and i["ID_stu"] == self.ID_stu:
                     i["type_request"] = "defa"
                     i["request_defa"] ={"title":title , "date_reqest":date ,"status":"waiting..." }
+                    i["ID_ostad"] = req_get["ID_ostad"]
             return da
         return self.file.updat_files(self.file.Requests , req_defa)
   
