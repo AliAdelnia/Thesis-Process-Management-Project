@@ -57,7 +57,7 @@ class daneshjo:
             return f"EROOR: request get yaft nashod!"
         if req_get ["status"] != "Approved" :
             return f"The application has not yet been approved!"
-        date_r = datetime.datetime.strptime(req_get["date"] ,"%Y-%m-%d %H:%M:%S")
+        date_r = datetime.datetime.strptime(req_get["date_o"] ,"%Y-%m-%d %H:%M:%S")
         if (datetime.datetime.now() - date_r).days < 90 :
             return f"Try again after three months, no later than three months after the request!"
         
