@@ -50,7 +50,33 @@ class professor:
                         print(f"request {req_ID} Rejected!")
             return data
         return self.file.updat_files(self.file.Requests, requ_status)
-            
+
+    def status_asnad(self , py_ID , approved = True):
+        def madarek(data):
+            for m in data:
+                if m["Un_ID"] == py_ID and m["advisor"] == self.ID_ostad:
+                    texts = ["title", "abstract", "kyewords", "year", "season"]
+                    files_pj = ["pdf", "jel_fa", "jel_en"]
+                    defects = []
+                    for t in texts:
+                        if t not in m or not m[t]:
+                            defects.append(t)
+                    for f in files_pj:
+                        if f not in m.get("files" , {}):
+                            defects.append(f)
+                    if defects:
+                        m["doc_status"] = f"documents Rejected -> defects : {','.join(defects)} "
+                        print(f"payan nameh {py_ID} Rejected! defects: {defects} ")
+                        return data
+                    if approved:
+                        m["doc_status"] = "doc_Approved"
+                        print(f"asnad payan nameh {py_ID} approved shod.")
+                    else:
+                        m["doc_status"] = "doc_Rejected"
+                        print(f"asnad payan nameh {py_ID} Rejected shod.")
+            return data
+        return self.file.updat_files(self.file.Dissertations , madarek)
+
     def defense(self , py_ID , date , ID_d_internal , ID_d_foreign):
         def defa (data):
             for pyan in data:
@@ -101,6 +127,33 @@ class professor:
                     print(f"payan nameh {py_ID} archived")
             return data
         return self.file.updat_files(self.file.Dissertations , result_defa)
+    
+    def stu_manage(self):
+        payan_nameh = self.file.read_as_file(self.file.Dissertations)
+        person = self.file.read_as_file(self.file.Persons_file)
+        my_stu=[]
+
+        def stu_name(ID_stu):
+            for p in person.get("Students" , []):
+                if p["ID_daneshjo"] == ID_stu :
+                    return f"{p['first_name']} {p['last_name']}"
+                return "nom"
+            
+        for py in payan_nameh:
+            if py.get("advisor") == self.ID_ostad:
+                name_student = stu_name(py["ID_stu"])
+                title = py.get("title" , "nom")
+                doc_status = py.get("doc_status" , "waiting...")
+                defa_status = py.get("defense", {}).get("status","nom")
+                information={"ID_stu":py["ID_stu"] , "name_stu":stu_name , "title":title,"doc_status":doc_status,"defa_status":defa_status}
+                my_stu.append(information)
+        if my_stu:
+            print(f"list daneshjoyan ostad {self.ID_ostad}: ")
+            for s in my_stu:
+                print(f"{s['name_stu']} (ID:{s['ID_stu']}) ** payan nameh:{s['title']} ** asnad:{s['doc_status']} ** status def:{s['defa_status']}")
+        else:
+            print("daneshjoee yaft nashod!")
+        return my_stu
     
 if __name__ == "__main__":
     print("This file is run as the main program")
