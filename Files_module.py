@@ -41,7 +41,7 @@ class files:
         if not ad_data.get("Students") and not ad_data.get("Professors"):
             self.write_at_file(self.Persons_file , data_pri)
         data_pir_leson = {"Lessons":[{"Un_ID":"101" , "Title":"Artificial_intelligence_algorithms" , "Ostad":"mamadi" ,"ID_ostad": "1425" , "Year":1404 , "Half_year":"first" , "Capacity":5 , "reference":["book"] , "Number_of_sessions":9 , "Unit":6},
-                                     {"Un_ID":"102" , "Title":"Systems_management" , "Ostad":"hasani" ,"ID_ostad":"2536" , "Year":1404 , "Half_year":"second" , "Capacity":7 , "reference":["book"] , "Number_of_sessions":8 , "Unit":""},
+                                     {"Un_ID":"102" , "Title":"Systems_management" , "Ostad":"hasani" ,"ID_ostad":"2536" , "Year":1404 , "Half_year":"second" , "Capacity":7 , "reference":["book"] , "Number_of_sessions":8 , "Unit":5},
                                      {"Un_ID":"103" , "Title":"Computer_networks_and_security" , "Ostad":"seydi" , "ID_ostad":"4758" , "Year":1404 , "Half_year":"second" , "Capacity":8 , "reference":["book"] , "Number_of_sessions":10 , "Unit":8},
                                      {"Un_ID":"104" , "Title":"Software_engineering" , "Ostad":"rezaey" , "ID_ostad":"6985" , "Year":1404 , "Half_year":"first" , "Capacity":6 , "reference":["book"] , "Number_of_sessions":7 , "Unit":4}]}
         ad_les = self.read_as_file(self.Courses_offered)

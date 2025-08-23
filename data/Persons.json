@@ -6,7 +6,7 @@
             "last_name": "ahmadi",
             "ID_daneshjo": "12345",
             "user_name": "aliahm",
-            "password": "123456789"
+            "password": "987654321"
         },
         {
             "Un_ID": "2",
@@ -32,7 +32,7 @@
             "last_name": "mamadi",
             "ID_ostad": "1425",
             "user_name": "ama",
-            "password": "147852369",
+            "password": "123456789",
             "capacity_advisor": 5,
             "capacity_reviewer": 10
         },

@@ -119,7 +119,7 @@ class professor:
                     advisor = d.get("advisor")
                     internal = d.get("defense", {}).get("internal_referee")
                     foreign = d.get("defense", {}).get("foreign_referee")
-                    d["evaluation"] = {"advisor":name_pro(advisor) , "internal_referee":name_pro(internal) , "foreign_referee":name_pro(foreign) , "attendees" : attendees , "result":result , "status" : "Archived"}
+                    d["evaluation"] = {"advisor":name_pro(advisor) , "internal_referee":name_pro(internal) , "foreign_referee":name_pro(foreign) , "attendees" : attendees or [] , "result":result , "status" : "Archived"}
                     self.capacity(self.ID_ostad , role="advisor" , temp=False)
                     if "defense" in d :
                         self.capacity(d["defense"]["internal_referee"] , role="reviewer" , temp=False)
