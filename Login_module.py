@@ -1,7 +1,9 @@
 # فایل لاگین افراد
 from Files_module import files
+from colorama import Fore, Style, init
 import datetime
 
+init()
 
 class logins:
 
@@ -14,16 +16,17 @@ class logins:
         data = self.Files_module.read_as_file(self.Files_module.Persons_file)
         persons = data.get("Students", []) + data.get("Professors", [])
         for x in range(1, self.max_talash+1):
+            if x > 1:
+                username = input(Fore.GREEN + "Enter username again: " + Style.RESET_ALL).strip()
+                password = input(Fore.GREEN + "Enter password again: " + Style.RESET_ALL).strip()
             us = next((u for u in persons if u["user_name"] == username), None)
             if us and us["password"] == password:
-                self.log_event(
-                    username, True, user_type="Student" if us in data["Students"] else "Professor")
-                print(
-                    f"Login successful! Welcome {us['first_name']} {us['last_name']} ({'Student' if us in data['Students'] else 'Professor'})")
+                self.log_event(username, True, user_type="Student" if us in data["Students"] else "Professor")
+                print(f"Login successful! Welcome {us['first_name']} {us['last_name']} ({'Student' if us in data['Students'] else 'Professor'})")
                 return True
             else:
                 print(f"talash {x}/{self.max_talash} na mvafagh bod!")
-                return False
+        return False
 
     def log_event(self, username, success, user_type=None):
         timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -33,6 +36,9 @@ class logins:
             f.write(f"[{timestamp}] {status} - Username: {username}{info}\n")
 
     def Change_password(self, username, old_pas, new_pas):
+        if len(new_pas) < 8:
+            print("New password must be at least 8 characters!")
+            return False
         data = self.Files_module.read_as_file(self.Files_module.Persons_file)
         find_person = next((f for f in data.get(
             "Students", []) + data.get("Professors", []) if f['user_name'] == username), None)

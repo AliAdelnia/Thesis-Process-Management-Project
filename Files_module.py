@@ -80,19 +80,29 @@ class files:
     
     def save_files_uplod(self , file_path , folder_name  , allowed_extensions = [".pdf",".jpg"]):
         try:
-            ext = os.path.splitext(file_path)[1].lower()
-            if ext not in allowed_extensions :
-                print(f"fomat {ext} false. faghat {allowed_extensions} true ")
+            if not os.path.exists(file_path):
+                print(f"File {file_path} does not exist!")
                 return None
+            if os.path.getsize(file_path) > 10 * 1024 * 1024: 
+                print("File size exceeds 10MB!")
+                return None
+            ext = os.path.splitext(file_path)[1].lower()
+            if ext not in allowed_extensions:
+                print(f"Format {ext} not allowed. Only {allowed_extensions} are permitted.")
+                return None
+            os.makedirs(self.uplode, exist_ok=True)
             timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
             new_file_name = f"{timestamp}-{folder_name}{ext}"
-            destination_path = os.path.join(self.uplode , new_file_name)
-            shutil.copy(file_path , destination_path)
+            destination_path = os.path.join(self.uplode, new_file_name)
+            if os.path.exists(destination_path):
+                print(f"Destination file {destination_path} already exists!")
+                return None
+            shutil.copy(file_path, destination_path)
             return destination_path
         except Exception as e:
             print(f"Error: {e}")
             return None
-    
+       
     def valid_pdf(self , file_path):
         try:
             with open(file_path , "rb" ) as f:
@@ -110,13 +120,6 @@ class files:
             print("invalid file image")
             return False
         
-    #def add_stu(self):
-      #  pass
-   # def add_prof(self):
-     #   pass
-   # def add_leson(self):
-      #  pass
-
     def add_payan_nameh(self , data_pay):
         def creat_payan_nameh(data):
             if any(p["Un_ID"] == data_pay['Un_ID'] for p in data):
@@ -144,6 +147,17 @@ class files:
             data.append(req_data)
             return data
         return self.updat_files(self.Requests , creat_req)
+    def get_person_name(self, ID, role):
+        data = self.read_as_file(self.Persons_file)
+        if role == "student":
+            for person in data.get("Students", []):
+                if person["ID_daneshjo"] == ID:
+                    return f"{person['first_name']} {person['last_name']}"
+        elif role == "professor":
+            for person in data.get("Professors", []):
+                if person["ID_ostad"] == ID:
+                    return f"{person['first_name']} {person['last_name']}"
+        return "nom"
 
 if __name__ == "__main__":
     print("This file is run as the main program")

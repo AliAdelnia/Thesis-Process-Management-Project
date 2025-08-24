@@ -9,12 +9,17 @@ class daneshjo:
 
     def requests(self , ID_lesson):
         reqs = self.file.read_as_file(self.file.Requests)
-        UID_req = f'Number_{len(reqs)+1}'
+        if any(r["ID_stu"] == self.ID_stu and r["status"] == "Approved" for r in reqs):
+            print("You already have an approved course request! Cannot request another course.")
+            return False
         find_les = self.file.read_as_file(self.file.Courses_offered)["Lessons"]
         lesson = next((l for l in find_les if l["Un_ID"] == ID_lesson) , None)
         if not lesson:
-            return "lesson invalid!"
-        
+            return False
+        if lesson["Capacity"] <= 0:
+            print("Capacity of the course is full!")
+            return False
+        UID_req = f'Number_{len(reqs)+1}'
         request_receive = { "Un_ID":UID_req , "ID_stu":self.ID_stu , "ID_lesson":ID_lesson ,"ID_ostad":lesson["ID_ostad"] ,"type_request":"Taking_lessons" ,"status":"waiting..." , "date":datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
         return self.file.add_requ(request_receive)
 
@@ -26,19 +31,22 @@ class daneshjo:
 
     def request_again(self ,ID_lesson):
        r = self.file.read_as_file(self.file.Requests)
+       if any(req["ID_stu"] == self.ID_stu and req["status"] == "Approved" for req in r):
+            print("You already have an approved course request! Cannot request another course.")
+            return False
        b_r = None
        for req in r:
            if req["ID_stu"] == self.ID_stu and req["Un_ID"] == ID_lesson and req["status"] == "Rejected":
                b_r = req
                break
        if not b_r:
-           return "request not found!"
+           return False
        
        ID_lesson = b_r["ID_lesson"]
        find_les = self.file.read_as_file(self.file.Courses_offered)["Lessons"]
        les = next((l for l in find_les if l["Un_ID"] == ID_lesson) , None)
        if not les:
-            return "lesson invalid!"
+            return False
        
        UID_req = f'Number_{len(r)+1}'
        n_request = { "Un_ID":UID_req , "ID_stu":self.ID_stu , "ID_lesson":ID_lesson ,"ID_ostad":les["ID_ostad"] ,"type_request":"Taking_lessons" ,"status":"waiting..." , "date":datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}    
@@ -54,21 +62,35 @@ class daneshjo:
                 req_get = re
                 break
         if not req_get :
-            return f"EROOR: request get yaft nashod!"
+            return False
         if req_get ["status"] != "Approved" :
-            return f"The application has not yet been approved!"
-        date_r = datetime.datetime.strptime(req_get["date_o"] ,"%Y-%m-%d %H:%M:%S")
+            return False
+        try:
+          date_r = datetime.datetime.strptime(req_get["date_o"] ,"%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            return False 
         if (datetime.datetime.now() - date_r).days < 90 :
-            return f"Try again after three months, no later than three months after the request!"
+            print("Three months have not passed since the request approval!")
+            return False
         
-        def req_defa(da):
-            for i in da:
-                if i["Un_ID"] == ID_lesson and i["ID_stu"] == self.ID_stu:
-                    i["type_request"] = "defa"
-                    i["request_defa"] ={"title":title , "date_reqest":date ,"status":"waiting..." }
-                    i["ID_ostad"] = req_get["ID_ostad"]
-            return da
-        return self.file.updat_files(self.file.Requests , req_defa)
+        UID_req = f'Number_{len(all_requests)+1}'
+        defense_request = {
+            "Un_ID": UID_req,
+            "ID_stu": self.ID_stu,
+            "ID_lesson": ID_lesson,
+            "ID_ostad": req_get["ID_ostad"],
+            "type_request": "defa",
+            "title": title,
+            "date_reqest": date,
+            "status": "waiting...",
+            "date": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        }
+        if self.file.add_requ(defense_request):
+            print("Defense request submitted as new request!")
+            return True
+        else:
+            print("Failed to submit defense request!")
+            return False
   
 if __name__ == "__main__":
     print("This file is run as the main program")

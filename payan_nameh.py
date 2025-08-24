@@ -28,7 +28,7 @@ def hom_page():
     print(Fore.BLUE + "Home:" + Style.RESET_ALL)
     print(Fore.CYAN + "1)login the system" + Style.RESET_ALL)
     print(Fore.CYAN + "2)exit the system" + Style.RESET_ALL)
-    choice = input(Fore.GREEN + "Enter the choice iems: " + Style.RESET_ALL).strip()
+    choice = input(Fore.GREEN + "Enter the choice items: " + Style.RESET_ALL).strip()
     return choice
 
 def us_cancel(value):
@@ -38,7 +38,7 @@ def menu_stu(ID_stu , username):
     student = st.daneshjo(ID_stu)
     uplo = trm.final_registration()
     login_system = log.logins()
-
+    clear_screen()
     while True:
         clear_screen()
         print(Fore.MAGENTA + f"welcom {username}" + Style.RESET_ALL)
@@ -76,7 +76,11 @@ def menu_stu(ID_stu , username):
             if req:
                 print(Fore.GREEN + "Course request sent successfully!" + Style.RESET_ALL)
             else:
-                print(Fore.RED + "Request sabt nashod ya ID leson invalid!" + Style.RESET_ALL)
+                reqs = student.view_satus()
+                if any(r["ID_stu"] == student.ID_stu and r["status"] == "Approved" for r in reqs):
+                    print(Fore.RED + "You already have an approved course request! Cannot request another." + Style.RESET_ALL)
+                else:
+                    print(Fore.RED + "Request sabt nashod ya ID leson invalid or capacity full!" + Style.RESET_ALL)
             input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
 
         elif choice == "3" :
@@ -100,22 +104,26 @@ def menu_stu(ID_stu , username):
             if req_again == True:
                 print(Fore.GREEN + "Request again sent successfully!" + Style.RESET_ALL)
             else:
-                print(Fore.RED + "The request was unsuccessful!" + Style.RESET_ALL)
+                reqs = student.view_satus()
+                if any(r["ID_stu"] == student.ID_stu and r["status"] == "Approved" for r in reqs):
+                    print(Fore.RED + "You already have an approved course request! Cannot request another." + Style.RESET_ALL)
+                else:
+                    print(Fore.RED + "The request was unsuccessful!" + Style.RESET_ALL)
             input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
 
         elif choice == "5" :
-            ID_req = input(Fore.GREEN + "Enter ID request paziroftet shodeh (or cancel and go back):" + Style.RESET_ALL).strip()
+            ID_req = input(Fore.GREEN + "Enter ID request approved (or cancel and go back):" + Style.RESET_ALL).strip()
             if us_cancel(ID_req):
                 print(Fore.RED + "user canceled!" + Style.RESET_ALL)
                 input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
                 continue
-            title = input(Fore.GREEN + "Enter title (or cancel and go back):" + Style.RESET_ALL).strip()
+            title = input(Fore.GREEN + "Enter title for defense (or cancel and go back):" + Style.RESET_ALL).strip()
             if us_cancel(title):
                 print(Fore.RED + "user canceled!" + Style.RESET_ALL)
                 input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
                 continue
             date = datetime.datetime.now().strftime("%Y-%m-%d")
-            requset_defa = student.request_defense(ID_req , date , title)
+            requset_defa = student.request_defense(ID_req, date, title)
             if requset_defa:
                 print(Fore.GREEN + "Defense request submitted!" + Style.RESET_ALL)
             else:
@@ -123,6 +131,11 @@ def menu_stu(ID_stu , username):
             input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
 
         elif choice == "6" :
+            requs = student.view_satus()
+            if not any(r['status'] == 'Approved' for r in requs):
+                print(Fore.RED + "No approved request! Cannot register thesis documents." + Style.RESET_ALL)
+                input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
+                continue
             ID_py = input(Fore.GREEN + "Enter the ID payan nameh (or cancel and go back):" + Style.RESET_ALL).strip()
             if us_cancel(ID_py):
                 print(Fore.RED + "user canceled!" + Style.RESET_ALL)
@@ -133,9 +146,17 @@ def menu_stu(ID_stu , username):
                 print(Fore.RED + "user canceled!" + Style.RESET_ALL)
                 input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
                 continue
+            if len(title_p) > 200:
+                print(Fore.RED + "Title too long! Maximum 200 characters." + Style.RESET_ALL)
+                input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
+                continue
             chkideh = input(Fore.GREEN + "Enter the abstract (or cancel and go back):" + Style.RESET_ALL).strip()
             if us_cancel(chkideh):
                 print(Fore.RED + "user canceled!" + Style.RESET_ALL)
+                input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
+                continue
+            if len(chkideh) > 500:
+                print(Fore.RED + "Abstract too long! Maximum 500 characters." + Style.RESET_ALL)
                 input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
                 continue
             kyeword = input(Fore.GREEN + "Enter the keywords (or cancel and go back):" + Style.RESET_ALL).strip()
@@ -143,10 +164,20 @@ def menu_stu(ID_stu , username):
                 print(Fore.RED + "user canceled!" + Style.RESET_ALL)
                 input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
                 continue
-            kyewords = [k for k in kyeword.split(",") if k.strip()]
+            kyewords = [k.strip() for k in kyeword.split(",") if k.strip()]
             yer = input(Fore.GREEN + "Enter the year (or cancel and go back):" + Style.RESET_ALL).strip()
             if us_cancel(yer):
                 print(Fore.RED + "user canceled!" + Style.RESET_ALL)
+                input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
+                continue
+            try:
+                year = int(yer)
+                if year < 1300 or year > 1500:
+                    print(Fore.RED + "Year must be between 1300 and 1500!" + Style.RESET_ALL)
+                    input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
+                    continue
+            except ValueError:
+                print(Fore.RED + "Year must be a number!" + Style.RESET_ALL)
                 input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
                 continue
             seas = input(Fore.GREEN + "Enter the season (or cancel and go back):" + Style.RESET_ALL).strip()
@@ -154,7 +185,7 @@ def menu_stu(ID_stu , username):
                 print(Fore.RED + "user canceled!" + Style.RESET_ALL)
                 input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
                 continue
-            document = uplo.input_data(ID_py , title_p , chkideh , kyewords , yer , seas)
+            document = uplo.input_data(ID_py, student.ID_stu, title_p, chkideh, kyewords, year, seas)
             if document:
                 print(Fore.GREEN + "Information registered!" + Style.RESET_ALL)
             else:
@@ -162,6 +193,11 @@ def menu_stu(ID_stu , username):
             input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
 
         elif choice == "7" :
+            requs = student.view_satus()
+            if not any(r['status'] == 'Approved' for r in requs):
+                print(Fore.RED + "No approved request! Cannot register thesis documents." + Style.RESET_ALL)
+                input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
+                continue
             ID_p = input(Fore.GREEN + "Enter the ID payan nameh (or cancel and go back):" + Style.RESET_ALL).strip()
             if us_cancel(ID_p):
                 print(Fore.RED + "user canceled!" + Style.RESET_ALL)
@@ -227,7 +263,17 @@ def menu_stu(ID_stu , username):
             if serch:
                 print(Fore.GREEN + f"\n {len(serch)} result found:" + Style.RESET_ALL)
                 for s in serch:
-                    print(f"{s['title']} | Author: {s['nev_name']} | Score: {s['scor']}")#چک خروجی
+                   print(Fore.YELLOW + f"title:{s['title']}" + Style.RESET_ALL)
+                   print(Fore.YELLOW + f"abstract:{s['abstract']}" + Style.RESET_ALL)
+                   print(Fore.YELLOW + f"text:{s['text']}" + Style.RESET_ALL)
+                   print(Fore.YELLOW + f"kyewords:{s['kyewords']}" + Style.RESET_ALL)
+                   print(Fore.YELLOW + f"author:{s['author']}" + Style.RESET_ALL)
+                   print(Fore.YELLOW + f"year / Half_year: {s['year / Half_year']}" + Style.RESET_ALL)
+                   print(Fore.YELLOW + f"Judges:{s['Judges']}" + Style.RESET_ALL)
+                   print(Fore.YELLOW + f"Supervisor:{s['Supervisor']}" + Style.RESET_ALL)
+                   print(Fore.YELLOW + f"link_downlod:{s['link_downlod']}" + Style.RESET_ALL)
+                   print(Fore.YELLOW + f"scor:{s['scor']}" + Style.RESET_ALL)
+                   print(Fore.YELLOW + "="*40 + Style.RESET_ALL)
             else:
                 print(Fore.RED + "serch not found!" + Style.RESET_ALL)
             input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
@@ -259,7 +305,7 @@ def menu_pro(ID_pro , username):
     ostad = pr.professor(ID_pro)
     uplod = trm.final_registration()
     login_sys = log.logins()
-
+    clear_screen()
     while True:
         clear_screen()
         print(Fore.MAGENTA + f"welcom {username}" + Style.RESET_ALL)
@@ -308,17 +354,17 @@ def menu_pro(ID_pro , username):
                 print(Fore.RED + "user canceled!" + Style.RESET_ALL)
                 input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
                 continue
-            r_t_status = input(Fore.GREEN + "Enter (1) if Approve (2) if Reject (or cancel and go back):" + Style.RESET_ALL).strip()
-            if us_cancel(r_t_status):
-                print(Fore.RED + "user canceled!" + Style.RESET_ALL)
+            rep = input(Fore.GREEN + "Do you want to approve the documents?(y / yes / n / no): " + Style.RESET_ALL).strip().lower()
+            if us_cancel(rep):
+                print(Fore.RED + "User canceled!" + Style.RESET_ALL)
                 input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
                 continue
-            if r_t_status == "1":
-                ostad.status_asnad(py_ID , approved= True)
-            elif r_t_status == "2":
-                ostad.status_asnad(py_ID , approved=False)
+            approved = rep in ['y', 'yes']
+            result = ostad.status_asnad(py_ID, approved=approved)
+            if result:
+                print(Fore.GREEN + "Document status updated successfully!" + Style.RESET_ALL)
             else:
-                print(Fore.RED + "invalid choice!" + Style.RESET_ALL)
+                print(Fore.RED + "Error updating document status! Please check the thesis ID or registered information." + Style.RESET_ALL)
             input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
 
         elif choice == "4":
@@ -380,23 +426,17 @@ def menu_pro(ID_pro , username):
             print(Fore.YELLOW + "Enter the list of attendees (one by one). Enter 'done' when finished." + Style.RESET_ALL)
             while True:
                 name = input(Fore.GREEN + "Enter the name attendees (or cancel and go back):" + Style.RESET_ALL).strip()
-                if us_cancel(ot_scor):
-                    print(Fore.RED + "user canceled!" + Style.RESET_ALL)
-                    input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
+                if us_cancel(name) or name.lower() == "done":
                     break
-                if name.lower() == "done":
-                    if len(attendees) == 0 :
-                        repit = input(Fore.YELLOW + "not attendees in list. do you approve?(y / yes): " + Style.RESET_ALL).strip().lower()
-                        if repit not in ['y' , 'yes']:
-                            continue
-                        break
-                    if name:
-                        attendees.append(name)
-                    else:
-                        continue
-            
+                if name:
+                     attendees.append(name)
+                if len(attendees) == 0 :
+                    repit = input(Fore.YELLOW + "not attendees in list. do you approve?(y / yes): " + Style.RESET_ALL).strip().lower()
+                    if repit not in ['y' , 'yes']:
+                         continue
+                    
             res = input(Fore.GREEN + "Enter the status payan nameh (pass / defense_again) (or cancel and go back):" + Style.RESET_ALL).strip().lower()
-            if us_cancel(ot_scor):
+            if us_cancel(res):
                     print(Fore.RED + "user canceled!" + Style.RESET_ALL)
                     input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
                     continue
@@ -442,7 +482,17 @@ def menu_pro(ID_pro , username):
             if serch:
                 print(Fore.GREEN + f"\n {len(serch)} result found:" + Style.RESET_ALL)
                 for s in serch:
-                    print(f"{s['title']} | Author: {s['nev_name']} | Score: {s['scor']}")#چک خروجی
+                   print(Fore.YELLOW + f"title:{s['title']}" + Style.RESET_ALL)
+                   print(Fore.YELLOW + f"abstract:{s['abstract']}" + Style.RESET_ALL)
+                   print(Fore.YELLOW + f"text:{s['text']}" + Style.RESET_ALL)
+                   print(Fore.YELLOW + f"kyewords:{s['kyewords']}" + Style.RESET_ALL)
+                   print(Fore.YELLOW + f"author:{s['author']}" + Style.RESET_ALL)
+                   print(Fore.YELLOW + f"year / Half_year: {s['year / Half_year']}" + Style.RESET_ALL)
+                   print(Fore.YELLOW + f"Judges:{s['Judges']}" + Style.RESET_ALL)
+                   print(Fore.YELLOW + f"Supervisor:{s['Supervisor']}" + Style.RESET_ALL)
+                   print(Fore.YELLOW + f"link_downlod:{s['link_downlod']}" + Style.RESET_ALL)
+                   print(Fore.YELLOW + f"scor:{s['scor']}" + Style.RESET_ALL)
+                   print(Fore.YELLOW + "="*40 + Style.RESET_ALL)
             else:
                 print(Fore.RED + "serch not found!" + Style.RESET_ALL)
             input(Fore.CYAN + "\nPress Enter to continue..." + Style.RESET_ALL)
